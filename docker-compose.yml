@@ -1,0 +1,12 @@
+services:
+  energy-platform:
+    build: .
+    container_name: energiq
+    ports:
+      - "8080:8080"
+    volumes:
+      - energy-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  energy-data:

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Real-time IoT energy monitoring and optimization dashboard">
+  <title>EnergiQ | Energy Intelligence</title>
+  <link rel="stylesheet" href="/styles.css?v=2">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">E</span><span>EnergiQ</span></div>
+    <nav>
+      <button class="nav-item active" data-view="overview"><span>⌁</span> Overview</button>
+      <button class="nav-item" data-view="devices"><span>▦</span> Devices</button>
+      <button class="nav-item" data-view="alerts"><span>△</span> Alerts <b id="alertBadge">0</b></button>
+      <button class="nav-item" data-view="optimization"><span>✦</span> Optimization</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="live-dot"></div>
+      <div><strong>System live</strong><small>Updates every 5 seconds</small></div>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <div>
+        <p class="eyebrow">ENERGY INTELLIGENCE</p>
+        <h1 id="pageTitle">Operations overview</h1>
+      </div>
+      <div class="header-actions">
+        <select id="periodSelect" aria-label="Reporting period">
+          <option value="6">Last 6 hours</option>
+          <option value="24" selected>Last 24 hours</option>
+          <option value="72">Last 3 days</option>
+          <option value="168">Last 7 days</option>
+        </select>
+        <button class="primary" id="addDeviceButton">+ Add device</button>
+      </div>
+    </header>
+
+    <section id="overview" class="view active">
+      <div class="kpi-grid">
+        <article class="kpi accent">
+          <div class="kpi-icon">↯</div><span>Live demand</span>
+          <strong><span id="currentPower">--</span> <small>kW</small></strong>
+          <p id="deviceOnline">-- devices online</p>
+        </article>
+        <article class="kpi">
+          <div class="kpi-icon purple">◫</div><span>Energy consumed</span>
+          <strong><span id="energyUsed">--</span> <small>kWh</small></strong>
+          <p id="periodLabel">Across the last 24 hours</p>
+        </article>
+        <article class="kpi">
+          <div class="kpi-icon amber">$</div><span>Estimated cost</span>
+          <strong>$<span id="energyCost">--</span></strong>
+          <p>At $0.18 per kWh</p>
+        </article>
+        <article class="kpi">
+          <div class="kpi-icon cyan">♧</div><span>Carbon footprint</span>
+          <strong><span id="carbonKg">--</span> <small>kg</small></strong>
+          <p>Grid factor: 0.386 kg/kWh</p>
+        </article>
+      </div>
+
+      <div class="main-grid">
+        <article class="panel chart-panel">
+          <div class="panel-head">
+            <div><p class="eyebrow">CONSUMPTION PROFILE</p><h2>Power demand</h2></div>
+            <div class="legend"><span></span>Total load</div>
+          </div>
+          <div class="chart-wrap"><canvas id="powerChart"></canvas></div>
+        </article>
+        <article class="panel efficiency">
+          <p class="eyebrow">SYSTEM QUALITY</p><h2>Efficiency score</h2>
+          <div class="gauge"><div><strong id="efficiencyScore">--</strong><small>/ 100</small></div></div>
+          <div class="quality-row"><span>Power factor</span><strong id="powerFactor">--</strong></div>
+          <div class="quality-row"><span>Open alerts</span><strong id="openAlertCount">--</strong></div>
+        </article>
+      </div>
+
+      <article class="panel">
+        <div class="panel-head"><div><p class="eyebrow">CONNECTED ASSETS</p><h2>Device performance</h2></div><button class="text-button" data-go="devices">View all →</button></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Device</th><th>Location</th><th>Status</th><th>Demand</th><th>Load</th><th>Temperature</th></tr></thead><tbody id="overviewDevices"></tbody></table>
+        </div>
+      </article>
+    </section>
+
+    <section id="devices" class="view">
+      <article class="panel">
+        <div class="panel-head"><div><p class="eyebrow">ASSET REGISTRY</p><h2>All connected devices</h2></div><input id="deviceSearch" placeholder="Search devices..."></div>
+        <div class="device-grid" id="deviceGrid"></div>
+      </article>
+    </section>
+
+    <section id="alerts" class="view">
+      <article class="panel">
+        <div class="panel-head"><div><p class="eyebrow">ANOMALY CENTER</p><h2>Energy alerts</h2></div></div>
+        <div id="alertList" class="stack-list"></div>
+      </article>
+    </section>
+
+    <section id="optimization" class="view">
+      <div class="optimization-hero">
+        <div><p class="eyebrow">SMART OPTIMIZATION</p><h2>Turn energy data into action.</h2><p>Recommendations are generated from recent utilization, power quality, and thermal behavior.</p></div>
+        <div><span>Potential monthly savings</span><strong><span id="potentialSavings">0</span> kWh</strong></div>
+      </div>
+      <div id="recommendationList" class="recommendation-grid"></div>
+    </section>
+  </main>
+
+  <dialog id="deviceDialog">
+    <form id="deviceForm">
+      <div class="modal-head"><div><p class="eyebrow">NEW ASSET</p><h2>Add connected device</h2></div><button type="button" class="close" id="closeDialog">×</button></div>
+      <label>Device name<input name="name" required placeholder="e.g. Boiler Room Pump"></label>
+      <label>Location<input name="location" required placeholder="e.g. Utility Wing"></label>
+      <label>Device type<select name="device_type"><option>HVAC</option><option>Industrial</option><option>Cooling</option><option>Lighting</option><option>EV Charger</option><option>Pump</option><option>Other</option></select></label>
+      <label>Rated power (kW)<input name="rated_power" type="number" min="0.1" step="0.1" required placeholder="25"></label>
+      <p class="form-error" id="formError"></p>
+      <button class="primary full" type="submit">Connect device</button>
+    </form>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <script src="/app.js?v=2"></script>
+</body>
+</html>
